@@ -20,6 +20,8 @@ import javax.swing.SwingUtilities;
 public class App 
 extends JFrame
 {
+	private static final long serialVersionUID = 2020448805542746010L;
+
 	private final JTextField name_input,
 							 email_input,
 							 roll_input,
@@ -34,7 +36,7 @@ extends JFrame
 		
 		var user = "avigo";
 		var pass = "1234567890";
-		
+		setResizable(false);
 		setLayout(new GridLayout(0, 2));
 		setSize(400, 400);
 		
@@ -74,10 +76,15 @@ extends JFrame
 				stmt.executeUpdate("insert into student_phone values (" + roll +"," + phone_number +")");
 				stmt.executeUpdate("insert into student_email values (" + roll + ",'" + email + "')");
 				stmt.execute("commit");
+				var success_dialog = new JDialog(this);
+				success_dialog.add(new JLabel("Success!"));
+				success_dialog.setSize(200, 100);
+				success_dialog.setVisible(true);
 			} catch (Exception e) {
 				JDialog err_dialog = new JDialog(this);
 				err_dialog.add(new JLabel(e.toString()));
-				err_dialog.setSize(200, 100);
+				err_dialog.setResizable(false);
+				err_dialog.setSize(300, 100);
 				err_dialog.setVisible(true);
 			}
 		});
@@ -103,7 +110,8 @@ extends JFrame
 			} catch (Exception e) {
 				JDialog err_dialog = new JDialog(this);
 				err_dialog.add(new JLabel(e.toString()));
-				err_dialog.setSize(200, 100);
+				err_dialog.setResizable(false);
+				err_dialog.setSize(300, 100);
 				err_dialog.setVisible(true);
 			}
 		});
@@ -113,11 +121,9 @@ extends JFrame
 	}
 	
     public static void main( String[] args )
-    {
-    	SwingUtilities.invokeLater(new Runnable() {
-    		public void run() {
-    			new App();
-    		}
+    {	
+    	SwingUtilities.invokeLater(() -> {
+    		new App();
     	});
     }
 }

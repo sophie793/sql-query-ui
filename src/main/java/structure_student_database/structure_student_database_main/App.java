@@ -3,6 +3,7 @@ package structure_student_database.structure_student_database_main;
 import java.awt.GridLayout;
 import java.sql.Connection;
 import java.sql.Statement;
+import java.util.regex.Pattern;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 
@@ -10,7 +11,9 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JSpinner;
 import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 
 /**
@@ -28,7 +31,7 @@ extends JFrame
 							 phone_number_input,
 							 score_input;
 	
-	private final JButton submit_button, get_button;
+	private final JButton submit_button, get_button, update_button, delete_button, clear_button;
 	
 	App()
 	{	
@@ -68,23 +71,27 @@ extends JFrame
 					Statement stmt = conn.createStatement();
 			) {
 				var name = name_input.getText();
+				validate_name(name);
 				var roll = roll_input.getText();
 				var score = score_input.getText();
 				var email = email_input.getText();
+				validate_email(email);
 				var phone_number = phone_number_input.getText();
+				validate_phone(phone_number);
 				stmt.executeUpdate("insert into student (student_name, roll, score) values ('" + name + "'," + roll + "," + score +")");
 				stmt.executeUpdate("insert into student_phone values (" + roll +"," + phone_number +")");
 				stmt.executeUpdate("insert into student_email values (" + roll + ",'" + email + "')");
 				stmt.execute("commit");
 				var success_dialog = new JDialog(this);
+				success_dialog.setTitle("Success");
 				success_dialog.add(new JLabel("Success!"));
 				success_dialog.setSize(200, 100);
 				success_dialog.setVisible(true);
 			} catch (Exception e) {
 				JDialog err_dialog = new JDialog(this);
-				err_dialog.add(new JLabel(e.toString()));
-				err_dialog.setResizable(false);
-				err_dialog.setSize(300, 100);
+				err_dialog.setTitle("Error");
+				err_dialog.add(new JLabel(e.getMessage()));
+				err_dialog.setSize(500, 100);
 				err_dialog.setVisible(true);
 			}
 		});
@@ -109,21 +116,112 @@ extends JFrame
 				email_input.setText(rset.getString("email"));
 			} catch (Exception e) {
 				JDialog err_dialog = new JDialog(this);
-				err_dialog.add(new JLabel(e.toString()));
-				err_dialog.setResizable(false);
-				err_dialog.setSize(300, 100);
+				err_dialog.setTitle("Error");
+				err_dialog.add(new JLabel(e.getMessage()));
+				err_dialog.setSize(500, 100);
 				err_dialog.setVisible(true);
 			}
 		});
 		add(get_button);
 		
+		update_button = new JButton("Update");
+		update_button.addActionListener((action) -> {
+			try (
+					Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/college", user, pass);
+					Statement stmt = conn.createStatement();
+			) {
+				var roll = roll_input.getText(); 
+
+				if (!name_input.getText().isEmpty()) {
+					validate_name(name_input.getText());
+					stmt.executeUpdate("update student set student_name = '" + name_input.getText() + "' where roll = " + roll);
+					stmt.execute("commit");
+				}
+				else if (!score_input.getText().isEmpty()) {
+					stmt.executeUpdate("update student set score = " + score_input.getText() + " where roll = " + roll);
+					stmt.execute("commit");
+				} 
+				else if (!email_input.getText().isEmpty()) {
+					validate_email(email_input.getText());
+					stmt.executeUpdate("update student_email set email = '" + email_input.getText() + "' where roll = " + roll);
+					stmt.execute("commit");
+				}
+				else if (!phone_number_input.getText().isEmpty()) {
+					validate_phone(phone_number_input.getText());
+					stmt.executeUpdate("update student_phone set phone_number = " + phone_number_input.getText() + " where roll = " + roll);
+					stmt.execute("commit");
+				}
+				
+				var success_dialog = new JDialog(this);
+				success_dialog.setTitle("Success");
+				success_dialog.setSize(500, 100);
+				success_dialog.add(new JLabel("Update Succcess!"));
+				success_dialog.setVisible(true);
+			} catch (Exception e) {
+				JDialog err_dialog = new JDialog(this);
+				err_dialog.setTitle("Error");
+				err_dialog.add(new JLabel(e.getMessage()));
+				err_dialog.setSize(500, 100);
+				err_dialog.setVisible(true);
+			}
+		});
+		add(update_button);
+		
+		delete_button = new JButton("Delete");
+		delete_button.addActionListener((action) -> {
+			try (
+					Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/college", user, pass);
+					Statement stmt = conn.createStatement();
+			) {
+				var roll = roll_input.getText();
+				stmt.executeUpdate("delete from student where roll = " + roll);
+				stmt.execute("commit");
+				var success_dialog = new JDialog(this);
+				success_dialog.setTitle("Success");
+				success_dialog.setSize(500, 100);
+				success_dialog.add(new JLabel("Deleted!"));
+				success_dialog.setVisible(true);
+			} catch (Exception e) {
+				JDialog err_dialog = new JDialog(this);
+				err_dialog.setTitle("Error");
+				err_dialog.add(new JLabel(e.getMessage()));
+				err_dialog.setSize(500, 100);
+				err_dialog.setVisible(true);
+			}
+		});
+		add(delete_button);
+		
+		clear_button = new JButton("Clear");
+		clear_button.addActionListener((action) -> {
+			name_input.setText("");
+			email_input.setText("");
+			roll_input.setText("");
+			phone_number_input.setText("");
+			score_input.setText("");
+		});
+		add(clear_button);
+		
 		setVisible(true);
 	}
 	
-    public static void main( String[] args )
+    private void validate_phone(String phone_number) throws InvalidPhoneNumberException {
+    	if (!Pattern.compile("^\\d{10}$").matcher(phone_number).matches())
+    		throw new InvalidPhoneNumberException("Phone number is invalid!");
+	}
+
+	private void validate_email(String email) throws InvalidEmailException {
+		if (!Pattern.compile("^(.+)@(\\S+)$").matcher(email).matches())
+			throw new InvalidEmailException("Email is invalid!");
+		
+	}
+
+	private void validate_name(String name) throws InvalidStudentNameException {
+		if (name.split(" ").length < 2)
+			throw new InvalidStudentNameException("Name is invalid!");
+	}
+
+	public static void main( String[] args )
     {	
-    	SwingUtilities.invokeLater(() -> {
-    		new App();
-    	});
+    	SwingUtilities.invokeLater(() -> new App());
     }
 }

@@ -11,9 +11,7 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JSpinner;
 import javax.swing.JTextField;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 
 /**
@@ -192,6 +190,7 @@ extends JFrame
 		add(delete_button);
 		
 		clear_button = new JButton("Clear");
+		
 		clear_button.addActionListener((action) -> {
 			name_input.setText("");
 			email_input.setText("");

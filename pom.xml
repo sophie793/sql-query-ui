@@ -2,9 +2,9 @@
     <modelVersion>4.0.0</modelVersion>
     
     <parent>
-        <groupId>indie.dev.avishek</groupId>
+        <groupId>indie.dev.sophie</groupId>
         <artifactId>java-parent-project</artifactId>
-        <version>1.0.3</version>
+        <version>1.0.7</version>
     </parent>
     
     <name>sql-database-query-ui</name>
@@ -19,7 +19,7 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>avishek.app/indie.dev.avishek.sql.query.app.App</mainClass>
+                    <mainClass>sophie.app/sql.query.app.App</mainClass>
                 </configuration>
             </plugin>
         </plugins>

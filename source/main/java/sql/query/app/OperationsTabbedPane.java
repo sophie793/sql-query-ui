@@ -1,4 +1,4 @@
-/*  Copyright (C) 2026 Avishek Gorai <avishek3@myyahoo.com>
+/*  Copyright (C) 2026 Sophie <sophie31911@outlook.com>
 
     sql-database-query-ui is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -14,13 +14,15 @@
     along with sql-database-query-ui.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-package indie.dev.avishek.sql.query.app;
+package sql.query.app;
 
-import javax.swing.JLabel;
-import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 
-public class DeleteQueryPanel extends JPanel {
-    public DeleteQueryPanel() {
-        this.add(new JLabel("Deletes data."));
+public class OperationsTabbedPane extends JTabbedPane {
+    public OperationsTabbedPane() {
+        this.addTab("Create", new CreateQueryPanel());
+        this.addTab("Read", new ReadQueryPanel());
+        this.addTab("Update", new UpdateQueryPanel());
+        this.addTab("Delete", new DeleteQueryPanel());
     }
 }

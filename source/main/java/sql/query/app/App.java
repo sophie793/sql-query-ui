@@ -1,4 +1,4 @@
-/*  Copyright (C) 2026 Avishek Gorai <avishek3@myyahoo.com>
+/*  Copyright (C) 2026 Sophie <sophie31911@outlook.com>
 
     sql-database-query-ui is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -14,18 +14,23 @@
     along with sql-database-query-ui.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-package indie.dev.avishek.sql.query.app;
+package sql.query.app;
 
-import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
-public class ConnectDialog extends JDialog {
-    public ConnectDialog() {
-        this.setTitle("Connect to database");
+public class App extends JFrame {
+    public App() {
+        super("SQL Query UI");
         this.setSize(300, 300);
+        this.setDefaultCloseOperation(App.EXIT_ON_CLOSE);
+        this.add(new OperationsTabbedPane());
         this.setVisible(true);
     }
     
-    public ConnectDialog(App owner) {
-        super(owner);
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new App();
+        });
     }
 }
